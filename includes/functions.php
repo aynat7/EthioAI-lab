@@ -12,6 +12,11 @@ function url(string $page = 'home', array $query = []): string
     return (APP_BASE_URL !== '' ? APP_BASE_URL : '') . '/index.php?' . http_build_query($params);
 }
 
+function asset_url(string $path): string
+{
+    return (APP_BASE_URL !== '' ? APP_BASE_URL : '') . '/' . ltrim($path, '/');
+}
+
 function redirect(string $page, array $query = []): never
 {
     header('Location: ' . url($page, $query), true, 303);
@@ -45,10 +50,35 @@ function csrf_field(): string
 
 function verify_csrf(): bool
 {
-    $submitted = $_POST['_csrf'] ?? '';
+    $submitted = $_POST['_csrf'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
     return is_string($submitted)
         && isset($_SESSION['_csrf'])
         && hash_equals($_SESSION['_csrf'], $submitted);
+}
+
+function json_response(array $payload, int $status = 200): never
+{
+    http_response_code($status);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+function status_label(string $status): string
+{
+    return TASK_STATUSES[$status] ?? ucfirst(str_replace('_', ' ', $status));
+}
+
+function task_type_page(string $taskType): string
+{
+    return match ($taskType) {
+        'text_annotation' => 'text-annotation',
+        'sentiment_analysis' => 'sentiment-analysis',
+        'named_entity' => 'named-entity',
+        'audio_transcription' => 'audio-transcription',
+        'ai_evaluation' => 'evaluation',
+        default => 'tasks',
+    };
 }
 
 function db(): PDO
