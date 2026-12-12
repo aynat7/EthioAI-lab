@@ -1,20 +1,17 @@
 # EthioAI Lab
 
-EthioAI Lab is a multilingual AI data annotation and evaluation platform built with PHP.
+EthioAI Lab is a multilingual AI data annotation and evaluation platform built with PHP 8+, MySQL, and the existing Google Stitch interface.
 
-## Running locally
+## XAMPP setup
 
-Open the project through the XAMPP Apache server at `http://localhost/EthioAI%20Lab/` (or the configured virtual host). The front controller in `index.php` serves the landing page by default and routes the interface screens with the `page` query parameter.
+1. Start Apache and MySQL in the XAMPP Control Panel.
+2. Open phpMyAdmin, choose **Import**, and import `database/ethioai_lab.sql`. The script creates the `ethioai_lab` database and its initial `users` and `activity_logs` tables.
+3. The default connection targets a local XAMPP installation (`127.0.0.1:3306`, database `ethioai_lab`, user `root`, blank password). For another local setup, define `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` in the Apache/PHP environment. Keep credentials out of browser code and source control.
+4. Open the project at its XAMPP `htdocs` URL. The home page is `index.php`; sign in and registration are routed through `index.php?page=login` and `index.php?page=register`.
+5. Register an account. New public registrations always receive the `annotator` role. To bootstrap an administrator, register the account, then promote it in phpMyAdmin with `UPDATE users SET role = 'admin' WHERE email = 'your-address@example.com';`.
 
-Examples:
+## Phase 1 foundation
 
-- `index.php?page=dashboard`
-- `index.php?page=tasks`
-- `index.php?page=text-annotation`
-- `index.php?page=admin`
+Registration, login, logout, session handling, CSRF validation, database access, activity logging, and role checks are implemented. Dashboard account details are read from the current database account. Dashboard task and evaluation figures are marked as sample placeholders; task workflows, profile editing, and admin user management are not implemented in this phase.
 
-## Interface
-
-The Stitch screens have been integrated into the corresponding files under `pages/`. The visual system uses the navy and neutral palette, Inter typography, and responsive layout defined in `stitch_ethioai_lab_annotation_platform/ethioai_lab_design_system.md`. Tailwind CSS, Google Fonts, and Material Symbols are loaded from their CDNs by the page designs.
-
-The interface pages are front-end screens; authentication, persistence, and task actions still need backend implementation.
+The screens under `pages/` preserve the Stitch markup, styling, and responsive layout. They load Tailwind CSS, Inter, and Material Symbols from their CDNs, so the browser needs internet access to render those design assets.

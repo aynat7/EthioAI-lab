@@ -1,3 +1,4 @@
+<?php require_once dirname(__DIR__, 2) . '/includes/bootstrap.php'; $currentUser = require_authentication(); ?>
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -128,10 +129,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="material-symbols-outlined text-[20px]" aria-hidden="true">compare</span>
           <span data-design-text-token="label-lg">AI Response Evaluation</span>
         </a>
-        <a href="index.php?page=quality-review" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-primary-soft/50 hover:text-primary font-label text-label-lg transition-colors duration-state-change">
+        <?php if (in_array(($currentUser['role'] ?? ''), ['admin', 'reviewer'], true)): ?><a href="index.php?page=quality-review" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-primary-soft/50 hover:text-primary font-label text-label-lg transition-colors duration-state-change">
           <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
           <span data-design-text-token="label-lg">Quality Review</span>
-        </a>
+        </a><?php endif; ?>
         <a href="index.php?page=performance" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-primary-soft/50 hover:text-primary font-label text-label-lg transition-colors duration-state-change">
           <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
           <span data-design-text-token="label-lg">Performance</span>
@@ -186,13 +187,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <div class="relative">
           <button type="button" id="user-menu-btn" class="flex items-center gap-sm pl-sm pr-2 py-1 rounded border border-outline hover:bg-primary-soft/40 transition-colors duration-state-change">
-            <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center">SB</span>
-            <span class="hidden sm:inline font-label text-label-md text-on-surface" data-design-text-token="label-md">Selamawit B.</span>
+            <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center"><?= e(user_initials($currentUser)) ?></span>
+            <span class="hidden sm:inline font-label text-label-md text-on-surface" data-design-text-token="label-md"><?= e($currentUser['full_name']) ?></span>
             <span class="material-symbols-outlined text-[18px] text-on-surface-muted" aria-hidden="true">expand_more</span>
           </button>
           <div id="user-menu-dropdown" hidden class="absolute right-0 mt-xs w-48 bg-surface border border-outline rounded-lg py-xs z-30">
             <a href="index.php?page=profile" class="block px-md py-sm text-body-md text-on-surface hover:bg-primary-soft">Profile &amp; Settings</a>
-            <a href="index.php?page=admin" class="block px-md py-sm text-body-md text-on-surface hover:bg-primary-soft">Admin Dashboard</a>
+            <?php if (($currentUser['role'] ?? '') === 'admin'): ?><a href="index.php?page=admin" class="block px-md py-sm text-body-md text-on-surface hover:bg-primary-soft">Admin Dashboard</a><?php endif; ?>
             <button type="button" onclick="document.getElementById(&#39;logout-dialog&#39;).showModal()" class="w-full text-left px-md py-sm text-body-md text-primary hover:bg-primary-soft border-t border-outline">Logout</button>
           </div>
         </div>
@@ -204,9 +205,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Welcome Banner -->
       <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-md">
         <div>
-          <h2 class="font-headline text-headline-lg text-primary" data-design-text-token="headline-lg">Welcome back, Selamawit</h2>
+          <h2 class="font-headline text-headline-lg text-primary" data-design-text-token="headline-lg">Welcome back, <?= e($currentUser['full_name']) ?></h2>
           <p class="text-body-md text-on-surface-muted mt-xs" data-design-text-token="body-md">
-            You have 18 pending multilingual tasks across Amharic, Afaan Oromo, and English queues.
+            Your account is ready. Assigned task information will appear here when task workflows are connected.
           </p>
         </div>
         <a href="index.php?page=tasks" class="inline-flex items-center justify-center gap-sm px-md py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change w-fit">
@@ -215,8 +216,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </a>
       </section>
 
+      <section class="bg-surface border border-outline rounded-lg p-lg" aria-labelledby="account-details-title">
+        <div class="flex items-center justify-between gap-md mb-md">
+          <h2 id="account-details-title" class="font-headline text-headline-sm text-on-surface">Account details</h2>
+          <span class="px-sm py-xs rounded bg-primary-soft text-primary font-label text-label-sm">Live account information</span>
+        </div>
+        <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md">
+          <div><dt class="text-label-sm text-on-surface-muted">Full name</dt><dd class="mt-xs text-body-md"><?= e($currentUser['full_name']) ?></dd></div>
+          <div><dt class="text-label-sm text-on-surface-muted">Email</dt><dd class="mt-xs text-body-md break-all"><?= e($currentUser['email']) ?></dd></div>
+          <div><dt class="text-label-sm text-on-surface-muted">Role</dt><dd class="mt-xs text-body-md"><?= e(ucfirst($currentUser['role'])) ?></dd></div>
+          <div><dt class="text-label-sm text-on-surface-muted">Preferred language</dt><dd class="mt-xs text-body-md"><?= e(language_label($currentUser['preferred_language'])) ?></dd></div>
+          <div><dt class="text-label-sm text-on-surface-muted">Account created</dt><dd class="mt-xs text-body-md"><?= e(date('F j, Y', strtotime($currentUser['created_at']))) ?></dd></div>
+        </dl>
+      </section>
+
       <!-- KPI Cards -->
-      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg items-stretch">
+      <section class="flex flex-col gap-md">
+        <p class="text-label-sm text-on-surface-muted">Sample statistics · placeholders until task and evaluation data are connected</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg items-stretch">
         <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline rounded-lg p-lg flex flex-col justify-between gap-md h-full">
           <div class="flex items-center justify-between">
             <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Total Assigned Tasks</span>
@@ -260,7 +277,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="text-label-sm text-on-surface-muted mt-xs" data-design-text-token="label-sm">Above 95.0% QA target</p>
           </div>
         </article>
+        </div>
       </section>
+
+      <p class="text-label-sm text-on-surface-muted">Charts, recent activity, and available task examples below are also placeholders, not live database records.</p>
 
       <!-- Chart & Recent Activities -->
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-stretch">
@@ -433,7 +453,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
     <footer class="px-lg py-md bg-surface-subtle border-t border-outline flex items-center justify-end gap-sm">
       <button type="button" onclick="this.closest(&#39;dialog&#39;).close()" class="px-md py-sm rounded border border-outline-strong bg-surface text-primary font-label text-label-lg hover:bg-primary-soft">Cancel</button>
-      <a href="index.php?page=login" class="px-md py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90">Logout</a>
+      <form action="<?= e(url('logout')) ?>" method="post"><?= csrf_field() ?><button type="submit" class="px-md py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90">Logout</button></form>
     </footer>
   </dialog>
 

@@ -1,3 +1,9 @@
+<?php
+require_once dirname(__DIR__, 2) . '/includes/bootstrap.php';
+if (!empty($_SESSION['user_id'])) { redirect('dashboard'); }
+$loginError = flash('login_error');
+$loginSuccess = flash('success');
+?>
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -107,12 +113,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </p>
       </div>
 
-      <form id="login-form" class="flex flex-col gap-md" novalidate>
+      <form id="login-form" action="<?= e(url('login')) ?>" method="post" class="flex flex-col gap-md">
+        <?= csrf_field() ?>
+        <?php if ($loginError): ?><div class="p-sm rounded bg-primary-soft border border-primary-muted text-primary text-label-md" role="alert"><?= e($loginError) ?></div><?php endif; ?>
+        <?php if ($loginSuccess): ?><div class="p-sm rounded bg-primary-soft border border-primary-muted text-primary text-label-md" role="status"><?= e($loginSuccess) ?></div><?php endif; ?>
         <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-xs w-full">
           <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Email address</span>
           <div class="relative flex items-center">
             <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-3 pointer-events-none" aria-hidden="true">mail</span>
-            <input id="login-email" type="email" required placeholder="selamawit@ethioailab.org" autocomplete="email" class="w-full pl-10 pr-md py-sm rounded border border-outline-strong bg-surface text-on-surface text-body-md placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change">
+            <input id="login-email" name="email" type="email" required placeholder="selamawit@ethioailab.org" autocomplete="email" class="w-full pl-10 pr-md py-sm rounded border border-outline-strong bg-surface text-on-surface text-body-md placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change">
           </div>
           <span id="email-error" class="text-label-sm text-primary hidden" role="alert" data-design-text-token="label-sm">Please enter a valid work email address.</span>
         </label>
@@ -121,7 +130,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Password</span>
           <div class="relative flex items-center">
             <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-3 pointer-events-none" aria-hidden="true">lock</span>
-            <input id="login-password" type="password" required minlength="6" placeholder="Enter your password" autocomplete="current-password" class="w-full pl-10 pr-10 py-sm rounded border border-outline-strong bg-surface text-on-surface text-body-md placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change">
+            <input id="login-password" name="password" type="password" required minlength="6" placeholder="Enter your password" autocomplete="current-password" class="w-full pl-10 pr-10 py-sm rounded border border-outline-strong bg-surface text-on-surface text-body-md placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change">
             <button type="button" id="toggle-pw" aria-label="Toggle password visibility" class="absolute right-3 text-on-surface-muted hover:text-primary">
               <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
             </button>
@@ -158,52 +167,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </footer>
 
   <script>
-    (function () {
-      const form = document.getElementById('login-form');
-      const email = document.getElementById('login-email');
-      const pw = document.getElementById('login-password');
-      const emailErr = document.getElementById('email-error');
-      const pwErr = document.getElementById('password-error');
-      const statusBox = document.getElementById('login-status');
-      const btnText = document.getElementById('login-btn-text');
-      const togglePw = document.getElementById('toggle-pw');
-
-      togglePw.addEventListener('click', function () {
-        pw.type = pw.type === 'password' ? 'text' : 'password';
-      });
-
-      document.getElementById('forgot-link').addEventListener('click', function (e) {
-        e.preventDefault();
-        statusBox.textContent = 'Password reset instructions can be requested from your organization administrator.';
-        statusBox.classList.remove('hidden');
-      });
-
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        let valid = true;
-        emailErr.classList.add('hidden');
-        pwErr.classList.add('hidden');
-        statusBox.classList.add('hidden');
-
-        if (!email.value.includes('@') || !email.value.includes('.')) {
-          emailErr.classList.remove('hidden');
-          valid = false;
-        }
-        if (pw.value.length < 6) {
-          pwErr.classList.remove('hidden');
-          valid = false;
-        }
-        if (!valid) return;
-
-        btnText.textContent = 'Signing in...';
-        setTimeout(function () {
-          btnText.textContent = 'Login';
-          statusBox.textContent = 'Credentials verified. Redirecting to Dashboard...';
-          statusBox.classList.remove('hidden');
-        }, 600);
-      });
-    })();
+    document.getElementById('toggle-pw').addEventListener('click', function () {
+      const password = document.getElementById('login-password');
+      password.type = password.type === 'password' ? 'text' : 'password';
+    });
   </script>
-
 
 </body></html>

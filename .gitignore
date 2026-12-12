@@ -4,3 +4,9 @@
 /storage/exports/*
 /storage/logs/*
 !.gitkeep
+# Local-only overrides may contain database credentials.
+.env
+.env.*
+!.env.example
+/storage/sessions/*
+!/storage/sessions/.gitkeep

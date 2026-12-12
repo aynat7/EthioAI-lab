@@ -1,3 +1,8 @@
+<?php
+require_once dirname(__DIR__, 2) . '/includes/bootstrap.php';
+if (!empty($_SESSION['user_id'])) { redirect('dashboard'); }
+$registerError = flash('register_error');
+?>
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -107,22 +112,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </p>
       </div>
 
-      <form id="register-form" class="flex flex-col gap-md" novalidate>
+      <form id="register-form" action="<?= e(url('register')) ?>" method="post" class="flex flex-col gap-md">
+        <?= csrf_field() ?>
+        <?php if ($registerError): ?><div class="p-sm rounded bg-primary-soft border border-primary-muted text-primary text-label-md" role="alert"><?= e($registerError) ?></div><?php endif; ?>
         <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs w-full">
           <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Full name</span>
-          <input id="reg-name" type="text" required placeholder="Dawit Mekonnen" class="w-full px-md py-sm rounded border border-outline-strong bg-surface text-on-surface text-body-md placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change">
+          <input id="reg-name" name="full_name" type="text" required placeholder="Dawit Mekonnen" class="w-full px-md py-sm rounded border border-outline-strong bg-surface text-on-surface text-body-md placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change">
           <span id="reg-name-err" class="text-label-sm text-primary hidden" role="alert" data-design-text-token="label-sm">Full name is required.</span>
         </label>
 
         <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-xs w-full">
           <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Email address</span>
-          <input id="reg-email" type="email" required placeholder="dawit@ethioailab.org" class="w-full px-md py-sm rounded border border-outline-strong bg-surface text-on-surface text-body-md placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change">
+          <input id="reg-email" name="email" type="email" required placeholder="dawit@ethioailab.org" class="w-full px-md py-sm rounded border border-outline-strong bg-surface text-on-surface text-body-md placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change">
           <span id="reg-email-err" class="text-label-sm text-primary hidden" role="alert" data-design-text-token="label-sm">Enter a valid email address.</span>
         </label>
 
         <label class="flex flex-col gap-xs w-full">
           <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Preferred language</span>
-          <select id="reg-lang" class="w-full px-md py-sm rounded border border-outline-strong bg-surface text-on-surface text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          <select id="reg-lang" name="preferred_language" required class="w-full px-md py-sm rounded border border-outline-strong bg-surface text-on-surface text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
             <option value="am">Amharic (አማርኛ)</option>
             <option value="om">Afaan Oromo</option>
             <option value="en">English</option>
@@ -132,12 +139,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
           <label class="flex flex-col gap-xs w-full">
             <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Password</span>
-            <input id="reg-pw" type="password" required minlength="8" placeholder="Min. 8 characters" class="w-full px-md py-sm rounded border border-outline-strong bg-surface text-on-surface text-body-md placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            <input id="reg-pw" name="password" type="password" required minlength="8" placeholder="Min. 8 characters" class="w-full px-md py-sm rounded border border-outline-strong bg-surface text-on-surface text-body-md placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
           </label>
 
           <label class="flex flex-col gap-xs w-full">
             <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Confirm password</span>
-            <input id="reg-pw2" type="password" required placeholder="Repeat password" class="w-full px-md py-sm rounded border border-outline-strong bg-surface text-on-surface text-body-md placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            <input id="reg-pw2" name="password_confirmation" type="password" required placeholder="Repeat password" class="w-full px-md py-sm rounded border border-outline-strong bg-surface text-on-surface text-body-md placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
           </label>
         </div>
         <span id="reg-pw-err" class="text-label-sm text-primary hidden" role="alert" data-design-text-token="label-sm">Passwords must match and be at least 8 characters.</span>
@@ -161,42 +168,5 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <footer class="max-w-md w-full mx-auto text-center pb-md">
     <p class="text-label-sm text-on-surface-muted" data-design-text-token="label-sm">EthioAI Lab • Multilingual AI Data Annotation &amp; Evaluation</p>
   </footer>
-
-  <script>
-    (function () {
-      const form = document.getElementById('register-form');
-      const nameEl = document.getElementById('reg-name');
-      const emailEl = document.getElementById('reg-email');
-      const pw1 = document.getElementById('reg-pw');
-      const pw2 = document.getElementById('reg-pw2');
-      const nameErr = document.getElementById('reg-name-err');
-      const emailErr = document.getElementById('reg-email-err');
-      const pwErr = document.getElementById('reg-pw-err');
-      const statusBox = document.getElementById('reg-status');
-      const btnText = document.getElementById('reg-btn-text');
-
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        nameErr.classList.add('hidden');
-        emailErr.classList.add('hidden');
-        pwErr.classList.add('hidden');
-        statusBox.classList.add('hidden');
-
-        let valid = true;
-        if (!nameEl.value.trim()) { nameErr.classList.remove('hidden'); valid = false; }
-        if (!emailEl.value.includes('@')) { emailErr.classList.remove('hidden'); valid = false; }
-        if (pw1.value.length < 8 || pw1.value !== pw2.value) { pwErr.classList.remove('hidden'); valid = false; }
-        if (!valid) return;
-
-        btnText.textContent = 'Creating account...';
-        setTimeout(function () {
-          btnText.textContent = 'Register';
-          statusBox.textContent = 'Account created for ' + nameEl.value.trim() + '. You can now sign in.';
-          statusBox.classList.remove('hidden');
-        }, 600);
-      });
-    })();
-  </script>
-
 
 </body></html>

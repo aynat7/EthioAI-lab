@@ -1,3 +1,4 @@
+<?php require_once dirname(__DIR__, 2) . '/includes/bootstrap.php'; $currentUser = require_authentication(); ?>
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -107,7 +108,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <a href="index.php?page=sentiment-analysis" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-primary-soft/50 hover:text-primary font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">sentiment_satisfied</span><span>Sentiment Analysis</span></a>
         <a href="index.php?page=named-entity" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-primary-soft/50 hover:text-primary font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">label</span><span>Named Entity Recognition</span></a>
         <a href="index.php?page=evaluation" class="flex items-center gap-3 px-3 py-2 rounded bg-primary-soft text-primary font-label text-label-lg" aria-current="page"><span class="material-symbols-outlined text-[20px]">compare</span><span>AI Response Evaluation</span></a>
-        <a href="index.php?page=quality-review" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-primary-soft/50 hover:text-primary font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">fact_check</span><span>Quality Review</span></a>
+        <?php if (in_array(($currentUser['role'] ?? ''), ['admin', 'reviewer'], true)): ?><a href="index.php?page=quality-review" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-primary-soft/50 hover:text-primary font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">fact_check</span><span>Quality Review</span></a><?php endif; ?>
         <a href="index.php?page=performance" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-primary-soft/50 hover:text-primary font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">bar_chart</span><span>Performance</span></a>
         <a href="index.php?page=profile" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-primary-soft/50 hover:text-primary font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">person</span><span>Profile</span></a>
         <a href="index.php?page=profile" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-primary-soft/50 hover:text-primary font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">settings</span><span>Settings</span></a>
@@ -138,13 +139,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-surface text-on-surface-muted border border-outline hover:bg-primary-soft hover:text-primary"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="w-2 h-2 rounded-full bg-primary absolute top-1.5 right-1.5"></span></button>
         <div class="relative">
           <button type="button" id="user-menu-btn" class="flex items-center gap-sm pl-sm pr-2 py-1 rounded border border-outline hover:bg-primary-soft/40">
-            <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center">SB</span>
-            <span class="hidden sm:inline font-label text-label-md text-on-surface">Selamawit B.</span>
+            <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center"><?= e(user_initials($currentUser)) ?></span>
+            <span class="hidden sm:inline font-label text-label-md text-on-surface"><?= e($currentUser['full_name']) ?></span>
             <span class="material-symbols-outlined text-[18px] text-on-surface-muted">expand_more</span>
           </button>
           <div id="user-menu-dropdown" hidden class="absolute right-0 mt-xs w-48 bg-surface border border-outline rounded-lg py-xs z-30">
             <a href="index.php?page=profile" class="block px-md py-sm text-body-md text-on-surface hover:bg-primary-soft">Profile &amp; Settings</a>
-            <a href="index.php?page=admin" class="block px-md py-sm text-body-md text-on-surface hover:bg-primary-soft">Admin Dashboard</a>
+            <?php if (($currentUser['role'] ?? '') === 'admin'): ?><a href="index.php?page=admin" class="block px-md py-sm text-body-md text-on-surface hover:bg-primary-soft">Admin Dashboard</a><?php endif; ?>
             <button type="button" onclick="document.getElementById(&#39;logout-dialog&#39;).showModal()" class="w-full text-left px-md py-sm text-body-md text-primary hover:bg-primary-soft border-t border-outline">Logout</button>
           </div>
         </div>
@@ -261,7 +262,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <dialog id="logout-dialog" class="rounded-lg border border-outline bg-surface p-0 max-w-md w-full text-on-surface backdrop:bg-primary/40">
     <header class="px-lg py-md border-b border-outline flex items-center justify-between"><h2 class="font-headline text-headline-sm text-on-surface">Confirm Logout</h2><button type="button" onclick="this.closest(&#39;dialog&#39;).close()" class="p-xs rounded text-on-surface-muted hover:bg-primary-soft"><span class="material-symbols-outlined text-[20px]">close</span></button></header>
     <div class="p-lg"><p class="text-body-md text-on-surface-muted">Are you sure you want to log out of EthioAI Lab?</p></div>
-    <footer class="px-lg py-md bg-surface-subtle border-t border-outline flex items-center justify-end gap-sm"><button type="button" onclick="this.closest(&#39;dialog&#39;).close()" class="px-md py-sm rounded border border-outline-strong bg-surface text-primary font-label text-label-lg">Cancel</button><a href="index.php?page=login" class="px-md py-sm rounded bg-primary text-on-primary font-label text-label-lg">Logout</a></footer>
+    <footer class="px-lg py-md bg-surface-subtle border-t border-outline flex items-center justify-end gap-sm"><button type="button" onclick="this.closest(&#39;dialog&#39;).close()" class="px-md py-sm rounded border border-outline-strong bg-surface text-primary font-label text-label-lg">Cancel</button><form action="<?= e(url('logout')) ?>" method="post"><?= csrf_field() ?><button type="submit" class="px-md py-sm rounded bg-primary text-on-primary font-label text-label-lg">Logout</button></form></footer>
   </dialog>
 
   <script>

@@ -1,3 +1,4 @@
+<?php require_once dirname(__DIR__, 2) . '/includes/bootstrap.php'; $currentUser = require_authentication(); ?>
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -128,10 +129,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="material-symbols-outlined text-[20px]" aria-hidden="true">compare</span>
           <span data-design-text-token="label-lg">AI Response Evaluation</span>
         </a>
-        <a href="index.php?page=quality-review" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-primary-soft/50 hover:text-primary font-label text-label-lg transition-colors duration-state-change">
+        <?php if (in_array(($currentUser['role'] ?? ''), ['admin', 'reviewer'], true)): ?><a href="index.php?page=quality-review" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-primary-soft/50 hover:text-primary font-label text-label-lg transition-colors duration-state-change">
           <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
           <span data-design-text-token="label-lg">Quality Review</span>
-        </a>
+        </a><?php endif; ?>
         <a href="index.php?page=performance" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-primary-soft/50 hover:text-primary font-label text-label-lg transition-colors duration-state-change">
           <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
           <span data-design-text-token="label-lg">Performance</span>
@@ -185,13 +186,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <div class="relative">
           <button type="button" id="user-menu-btn" class="flex items-center gap-sm pl-sm pr-2 py-1 rounded border border-outline hover:bg-primary-soft/40 transition-colors duration-state-change">
-            <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center">SB</span>
-            <span class="hidden sm:inline font-label text-label-md text-on-surface" data-design-text-token="label-md">Selamawit B.</span>
+            <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center"><?= e(user_initials($currentUser)) ?></span>
+            <span class="hidden sm:inline font-label text-label-md text-on-surface" data-design-text-token="label-md"><?= e($currentUser['full_name']) ?></span>
             <span class="material-symbols-outlined text-[18px] text-on-surface-muted" aria-hidden="true">expand_more</span>
           </button>
           <div id="user-menu-dropdown" hidden class="absolute right-0 mt-xs w-48 bg-surface border border-outline rounded-lg py-xs z-30">
             <a href="index.php?page=profile" class="block px-md py-sm text-body-md text-on-surface hover:bg-primary-soft">Profile &amp; Settings</a>
-            <a href="index.php?page=admin" class="block px-md py-sm text-body-md text-on-surface hover:bg-primary-soft">Admin Dashboard</a>
+            <?php if (($currentUser['role'] ?? '') === 'admin'): ?><a href="index.php?page=admin" class="block px-md py-sm text-body-md text-on-surface hover:bg-primary-soft">Admin Dashboard</a><?php endif; ?>
             <button type="button" onclick="document.getElementById(&#39;logout-dialog&#39;).showModal()" class="w-full text-left px-md py-sm text-body-md text-primary hover:bg-primary-soft border-t border-outline">Logout</button>
           </div>
         </div>
@@ -301,7 +302,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <td class="px-md py-3"><span class="px-2 py-0.5 rounded border border-outline text-on-surface-muted text-label-sm font-label">Normal</span></td>
                 <td class="px-md py-3"><span class="px-2 py-0.5 rounded bg-primary text-on-primary text-label-sm font-label">Completed</span></td>
                 <td class="px-md py-3 text-body-md text-on-surface-muted tabular-nums">Dec 11, 2026</td>
-                <td class="px-md py-3 text-right"><a href="index.php?page=quality-review" class="inline-flex px-3 py-1.5 rounded border border-outline-strong text-primary font-label text-label-sm hover:bg-primary-soft">View</a></td>
+                <td class="px-md py-3 text-right"><?php if (in_array(($currentUser['role'] ?? ''), ['admin', 'reviewer'], true)): ?><a href="index.php?page=quality-review" class="inline-flex px-3 py-1.5 rounded border border-outline-strong text-primary font-label text-label-sm hover:bg-primary-soft">View</a><?php endif; ?></td>
               </tr>
             </tbody>
           </table>
@@ -329,7 +330,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <div class="p-lg"><p class="text-body-md text-on-surface-muted">Are you sure you want to log out of EthioAI Lab?</p></div>
     <footer class="px-lg py-md bg-surface-subtle border-t border-outline flex items-center justify-end gap-sm">
       <button type="button" onclick="this.closest(&#39;dialog&#39;).close()" class="px-md py-sm rounded border border-outline-strong bg-surface text-primary font-label text-label-lg hover:bg-primary-soft">Cancel</button>
-      <a href="index.php?page=login" class="px-md py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90">Logout</a>
+      <form action="<?= e(url('logout')) ?>" method="post"><?= csrf_field() ?><button type="submit" class="px-md py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90">Logout</button></form>
     </footer>
   </dialog>
 
