@@ -1,0 +1,1 @@
+-- EthioAI Lab database schema
