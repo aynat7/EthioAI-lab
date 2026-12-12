@@ -66,6 +66,8 @@ CREATE TABLE IF NOT EXISTS task_assignments (
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_task_assignments_task_user (task_id, user_id),
+  UNIQUE KEY uq_task_assignments_id_task (id, task_id),
+  UNIQUE KEY uq_task_assignments_identity (id, task_id, user_id),
   KEY idx_task_assignments_user_status (user_id, status),
   CONSTRAINT fk_assignments_task
     FOREIGN KEY (task_id) REFERENCES tasks (id)
@@ -95,6 +97,7 @@ CREATE TABLE IF NOT EXISTS annotations (
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_annotations_assignment (assignment_id),
+  KEY idx_annotations_assignment_context (assignment_id, task_id, user_id),
   KEY idx_annotations_task_user (task_id, user_id),
   CONSTRAINT fk_annotations_task
     FOREIGN KEY (task_id) REFERENCES tasks (id)
@@ -104,7 +107,11 @@ CREATE TABLE IF NOT EXISTS annotations (
     ON UPDATE CASCADE ON DELETE CASCADE,
   CONSTRAINT fk_annotations_user
     FOREIGN KEY (user_id) REFERENCES users (id)
-    ON UPDATE CASCADE ON DELETE RESTRICT
+    ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_annotations_assignment_context
+    FOREIGN KEY (assignment_id, task_id, user_id)
+    REFERENCES task_assignments (id, task_id, user_id)
+    ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS sentiments (
@@ -121,6 +128,7 @@ CREATE TABLE IF NOT EXISTS sentiments (
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_sentiments_assignment (assignment_id),
+  KEY idx_sentiments_assignment_context (assignment_id, task_id, user_id),
   KEY idx_sentiments_task_user (task_id, user_id),
   CONSTRAINT fk_sentiments_task
     FOREIGN KEY (task_id) REFERENCES tasks (id)
@@ -130,7 +138,11 @@ CREATE TABLE IF NOT EXISTS sentiments (
     ON UPDATE CASCADE ON DELETE CASCADE,
   CONSTRAINT fk_sentiments_user
     FOREIGN KEY (user_id) REFERENCES users (id)
-    ON UPDATE CASCADE ON DELETE RESTRICT
+    ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_sentiments_assignment_context
+    FOREIGN KEY (assignment_id, task_id, user_id)
+    REFERENCES task_assignments (id, task_id, user_id)
+    ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS named_entities (
@@ -148,6 +160,7 @@ CREATE TABLE IF NOT EXISTS named_entities (
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_ner_assignment (assignment_id),
+  KEY idx_ner_assignment_context (assignment_id, task_id, user_id),
   KEY idx_ner_task_user (task_id, user_id),
   CONSTRAINT fk_ner_task
     FOREIGN KEY (task_id) REFERENCES tasks (id)
@@ -157,7 +170,11 @@ CREATE TABLE IF NOT EXISTS named_entities (
     ON UPDATE CASCADE ON DELETE CASCADE,
   CONSTRAINT fk_ner_user
     FOREIGN KEY (user_id) REFERENCES users (id)
-    ON UPDATE CASCADE ON DELETE RESTRICT
+    ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_ner_assignment_context
+    FOREIGN KEY (assignment_id, task_id, user_id)
+    REFERENCES task_assignments (id, task_id, user_id)
+    ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS audio_files (
@@ -173,6 +190,7 @@ CREATE TABLE IF NOT EXISTS audio_files (
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_audio_stored_filename (stored_filename),
+  UNIQUE KEY uq_audio_files_id_task (id, task_id),
   KEY idx_audio_task (task_id),
   CONSTRAINT fk_audio_task
     FOREIGN KEY (task_id) REFERENCES tasks (id)
@@ -202,6 +220,8 @@ CREATE TABLE IF NOT EXISTS transcriptions (
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_transcriptions_assignment (assignment_id),
+  KEY idx_transcriptions_assignment_context (assignment_id, task_id, annotator_id),
+  KEY idx_transcriptions_audio_context (audio_file_id, task_id),
   KEY idx_transcriptions_task_annotator (task_id, annotator_id),
   CONSTRAINT fk_transcriptions_audio
     FOREIGN KEY (audio_file_id) REFERENCES audio_files (id)
@@ -214,6 +234,14 @@ CREATE TABLE IF NOT EXISTS transcriptions (
     ON UPDATE CASCADE ON DELETE CASCADE,
   CONSTRAINT fk_transcriptions_annotator
     FOREIGN KEY (annotator_id) REFERENCES users (id)
+    ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_transcriptions_assignment_context
+    FOREIGN KEY (assignment_id, task_id, annotator_id)
+    REFERENCES task_assignments (id, task_id, user_id)
+    ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_transcriptions_audio_context
+    FOREIGN KEY (audio_file_id, task_id)
+    REFERENCES audio_files (id, task_id)
     ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -228,12 +256,17 @@ CREATE TABLE IF NOT EXISTS reviews (
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_reviews_assignment (assignment_id),
+  KEY idx_reviews_assignment_task (assignment_id, task_id),
   KEY idx_reviews_reviewer (reviewer_id),
   CONSTRAINT fk_reviews_task
     FOREIGN KEY (task_id) REFERENCES tasks (id)
     ON UPDATE CASCADE ON DELETE CASCADE,
   CONSTRAINT fk_reviews_assignment
     FOREIGN KEY (assignment_id) REFERENCES task_assignments (id)
+    ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_reviews_assignment_context
+    FOREIGN KEY (assignment_id, task_id)
+    REFERENCES task_assignments (id, task_id)
     ON UPDATE CASCADE ON DELETE CASCADE,
   CONSTRAINT fk_reviews_reviewer
     FOREIGN KEY (reviewer_id) REFERENCES users (id)

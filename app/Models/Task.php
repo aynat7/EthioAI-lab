@@ -142,20 +142,53 @@ final class Task
         ]);
         $assignmentId = (int) db()->lastInsertId();
 
-        db()->prepare('UPDATE tasks SET status = "assigned" WHERE id = :id AND status = "available"')->execute(['id' => $taskId]);
+        self::synchronizeTaskStatus($taskId);
         return $assignmentId;
     }
 
     public static function updateAssignmentStatus(int $assignmentId, int $taskId, string $status, bool $markSubmitted = false): void
     {
         if ($markSubmitted) {
-            $stmt = db()->prepare('UPDATE task_assignments SET status = :status, submitted_at = CURRENT_TIMESTAMP WHERE id = :id');
+            $stmt = db()->prepare(
+                'UPDATE task_assignments SET status = :status, submitted_at = CURRENT_TIMESTAMP WHERE id = :id AND task_id = :task_id'
+            );
         } else {
-            $stmt = db()->prepare('UPDATE task_assignments SET status = :status WHERE id = :id');
+            $stmt = db()->prepare('UPDATE task_assignments SET status = :status WHERE id = :id AND task_id = :task_id');
         }
-        $stmt->execute(['status' => $status, 'id' => $assignmentId]);
+        $stmt->execute(['status' => $status, 'id' => $assignmentId, 'task_id' => $taskId]);
 
-        db()->prepare('UPDATE tasks SET status = :status WHERE id = :id')->execute(['status' => $status, 'id' => $taskId]);
+        self::synchronizeTaskStatus($taskId);
+    }
+
+    private static function synchronizeTaskStatus(int $taskId): void
+    {
+        $statement = db()->prepare(
+            'UPDATE tasks t '
+            . 'LEFT JOIN ('
+            . 'SELECT task_id, COUNT(*) AS assignment_count, '
+            . 'SUM(status = \'approved\') AS approved_count, '
+            . 'SUM(status = \'under_review\') AS under_review_count, '
+            . 'SUM(status = \'submitted\') AS submitted_count, '
+            . 'SUM(status = \'in_progress\') AS in_progress_count, '
+            . 'SUM(status = \'draft\') AS draft_count, '
+            . 'SUM(status = \'rejected\') AS rejected_count '
+            . 'FROM task_assignments WHERE task_id = :assignment_task_id GROUP BY task_id'
+            . ') assignment_status ON assignment_status.task_id = t.id '
+            . 'SET t.status = CASE '
+            . 'WHEN assignment_status.assignment_count IS NULL THEN \'available\' '
+            . 'WHEN assignment_status.approved_count = assignment_status.assignment_count THEN \'approved\' '
+            . 'WHEN assignment_status.under_review_count > 0 THEN \'under_review\' '
+            . 'WHEN assignment_status.submitted_count > 0 THEN \'submitted\' '
+            . 'WHEN assignment_status.rejected_count > 0 THEN \'rejected\' '
+            . 'WHEN assignment_status.in_progress_count > 0 THEN \'in_progress\' '
+            . 'WHEN assignment_status.draft_count > 0 THEN \'draft\' '
+            . 'ELSE \'assigned\' END '
+            . 'WHERE t.id = :task_id'
+        );
+        $statement->execute([
+            'assignment_task_id' => $taskId,
+            'task_id' => $taskId,
+        ]);
     }
 
     public static function countsForUser(int $userId): array
